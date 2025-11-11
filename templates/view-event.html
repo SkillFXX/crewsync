@@ -20,7 +20,14 @@
                     </div>
                 </div>
             </div>
-
+            <div>
+                <div class="flex items-center gap-4">
+                    <div class="badge">Réponses: <strong class="ml-2">{{ counts['total'] }}</strong></div>
+                    <div class="badge badge-success">Présents: <strong class="ml-2">{{ counts['attending'] }}</strong></div>
+                    <div class="badge badge-error">Absents: <strong class="ml-2">{{ counts['not_attending'] }}</strong></div>
+                    <a href="{{ url_for('events.stats', event_id=event['id']) }}" class="btn btn-ghost btn-sm ml-auto">Voir statistiques</a>
+                </div>
+            </div>
             <div class="divider"></div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -43,9 +50,9 @@
                             Horaires
                         </h3>
                         <div class="text-base-content/70">
-                            <p><strong>Début:</strong> {{ event['start_time'] or '—' }}</p>
+                            <p><strong>Début:</strong> {{ event['start_time'][:10]|replace('-', '/') }} {{ event['start_time'][11:16] }}</p>
                             {% if event['end_time'] %}
-                                <p><strong>Fin:</strong> {{ event['end_time'] }}</p>
+                                <p><strong>Fin:</strong> {{ event['end_time'][:10]|replace('-', '/') }} {{ event['end_time'][11:16] }} </p>
                             {% endif %}
                         </div>
                     </div>
@@ -66,14 +73,7 @@
             </div>
         </div>
     </div>
-    <div class="mb-6">
-        <div class="flex items-center gap-4">
-            <div class="badge">Réponses: <strong class="ml-2">{{ counts['total'] }}</strong></div>
-            <div class="badge badge-success">Présents: <strong class="ml-2">{{ counts['attending'] }}</strong></div>
-            <div class="badge badge-error">Absents: <strong class="ml-2">{{ counts['not_attending'] }}</strong></div>
-            <a href="{{ url_for('events.stats', event_id=event['id']) }}" class="btn btn-ghost btn-sm ml-auto">Voir statistiques</a>
-        </div>
-    </div>
+    
     <div class="card bg-base-100 shadow-xl mb-6">
         <div class="card-body">
             <h2 class="card-title mb-4">Votre disponibilité</h2>
