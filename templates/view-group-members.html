@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Membres — {{ group_infos.name }} - CrewSync{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="card bg-base-100 shadow-xl mb-6">
+        <div class="card-body">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-4xl font-bold mb-2">Membres du groupe</h1>
+                    <h2 class="text-2xl text-primary mb-2">{{ group_infos.name }}</h2>
+                    <p class="text-base-content/70">{{ group_infos.description }}</p>
+                </div>
+                <a href="{{ url_for('groups.view', group_id=group_infos['id']) }}" class="btn btn-ghost btn-sm">
+                    ← Retour au groupe
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title">
+                    Liste des membres
+                    <div class="badge badge-neutral">{{ members|length if members else 0 }}</div>
+                </h2>
+            </div>
+
+            {% if members and members|length > 0 %}
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra">
+                        <thead>
+                            <tr>
+                                <th>Membre</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Rejoint le</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in members %}
+                                <tr class="hover">
+                                    <td>
+                                        <a href="{{ url_for('users.profile', user_id=m.user_id) }}" class="flex items-center gap-3 hover:text-primary">
+                                            <div class="avatar">
+                                                {% if m['profile_picture'] %}
+                                                    <div class="w-10 h-10 rounded-full overflow-hidden">
+                                                        <img src="{{ url_for('static', filename='uploads/' + m['profile_picture']) }}" alt="{{ m['first_name'] }}">
+                                                    </div>
+                                                {% else %}
+                                                    <div class="bg-neutral text-neutral-content rounded-full w-10 h-10 flex items-center justify-center">
+                                                        <span class="text-sm">{{ m['first_name'][0] }}{{ m['last_name'][0] }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <div class="font-semibold">{{ m['first_name'] }} {{ m['last_name'] }}</div>
+                                            </div>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:{{ m['email'] }}" class="link link-hover text-base-content/70">
+                                            {{ m['email'] }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if m['role'] == 'admin' %}
+                                            <div class="badge badge-primary gap-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3 h-3">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                                                </svg>
+                                                Admin
+                                            </div>
+                                        {% else %}
+                                            <div class="badge badge-ghost">Membre</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-base-content/60">{{ m['joined_at'] }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-info shrink-0 w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Aucun membre trouvé pour ce groupe.</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

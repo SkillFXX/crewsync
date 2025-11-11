@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Créer un groupe - CrewSync{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-2">Créer un nouveau groupe</h1>
+        <p class="text-base-content/70">Rassemblez votre équipe et organisez vos activités</p>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Nom du groupe</span>
+                        <span class="label-text-alt text-error">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="group_name" 
+                        name="group_name" 
+                        placeholder="Ex: Équipe de basket, Club de course..."
+                        class="input input-bordered input-lg" 
+                        required 
+                    />
+                    <label class="label">
+                        <span class="label-text-alt">Choisissez un nom clair et reconnaissable</span>
+                    </label>
+                </div>
+
+                <div class="form-control mb-6">
+                    <label class="label">
+                        <span class="label-text font-semibold">Description</span>
+                        <span class="label-text-alt text-error">*</span>
+                    </label>
+                    <textarea 
+                        id="group_description" 
+                        name="group_description" 
+                        class="textarea textarea-bordered h-32" 
+                        placeholder="Décrivez l'objectif et les activités de votre groupe..."
+                        required
+                    ></textarea>
+                    <label class="label">
+                        <span class="label-text-alt">Aidez les membres à comprendre le but du groupe</span>
+                    </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="flex gap-3 justify-end">
+                    <a href="{{ url_for('groups.groups') }}" class="btn btn-ghost">Annuler</a>
+                    <button type="submit" class="btn btn-primary gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Créer le groupe
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

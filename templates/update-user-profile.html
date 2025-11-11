@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier le profil - CrewSync{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-2">Modifier le profil</h1>
+        <p class="text-base-content/70">Mettez à jour vos informations personnelles</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('users.update') }}">
+        <!-- Photo de profil -->
+        <div class="card bg-base-100 shadow-xl mb-6">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Photo de profil</h2>
+                
+                <div class="flex flex-col items-center">
+                    <div class="avatar mb-4">
+                        <div class="w-40 h-40 rounded-full ring ring-primary ring-offset-base-100 ring-offset-4">
+                            <img 
+                                id="preview" 
+                                src="{{ url_for('static', filename='uploads/' + user_infos['profile_picture']) if user_infos['profile_picture'] else url_for('static', filename='uploads/profile-default.png') }}" 
+                                alt="Photo de profil"
+                            />
+                        </div>
+                    </div>
+                    
+                    <div class="drop-zone w-full" id="dropZone">
+                        <div class="flex flex-col items-center gap-2 py-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 text-primary">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                            </svg>
+                            <p class="text-lg font-semibold">Glissez une photo ici ou cliquez pour sélectionner</p>
+                            <p class="text-sm text-base-content/60">PNG, JPG, JPEG, GIF ou WEBP - Max 5 MB</p>
+                        </div>
+                        <input 
+                            type="file" 
+                            name="profile_picture" 
+                            id="profilePicture" 
+                            accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+                        >
+                    </div>
+                    <p id="fileName" class="text-sm text-base-content/60 mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations personnelles -->
+        <div class="card bg-base-100 shadow-xl mb-6">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Informations personnelles</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Prénom</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="first_name" 
+                            name="first_name" 
+                            value="{{ user_infos.first_name or ''}}" 
+                            class="input input-bordered" 
+                            required
+                        />
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Nom de famille</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="last_name" 
+                            name="last_name" 
+                            value="{{ user_infos.last_name or ''}}" 
+                            class="input input-bordered" 
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div class="form-control mt-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Ville</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="city" 
+                        name="city" 
+                        value="{{ user_infos.city or ''}}" 
+                        placeholder="Votre ville de résidence"
+                        class="input input-bordered"
+                    />
+                </div>
+
+                <div class="form-control mt-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Biographie</span>
+                    </label>
+                    <textarea 
+                        id="bio" 
+                        name="bio" 
+                        rows="4" 
+                        placeholder="Parlez-nous un peu de vous..."
+                        class="textarea textarea-bordered"
+                    >{{ user_infos.bio or ''}}</textarea>
+                    <label class="label">
+                        <span class="label-text-alt">Une courte description de vous</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations physiques -->
+        <div class="card bg-base-100 shadow-xl mb-6">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Informations physiques</h2>
+                <p class="text-sm text-base-content/60 mb-4">Ces informations sont optionnelles et privées</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Année de naissance</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="year_birth" 
+                            name="year_birth" 
+                            value="{{ user_infos.year_birth or ''}}" 
+                            placeholder="1990"
+                            min="1900"
+                            max="2024"
+                            class="input input-bordered"
+                        />
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Genre</span>
+                        </label>
+                        <select id="gender" name="gender" class="select select-bordered">
+                            <option value="0" {% if not user_infos.gender %}selected{% endif %}>Non précisé</option>
+                            <option value="1" {% if user_infos.gender == 1 %}selected{% endif %}>Homme</option>
+                            <option value="2" {% if user_infos.gender == 2 %}selected{% endif %}>Femme</option>
+                            <option value="9" {% if user_infos.gender == 9 %}selected{% endif %}>Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Poids (kg)</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            step="0.1" 
+                            id="weight" 
+                            name="weight" 
+                            value="{{ user_infos.weight or ''}}" 
+                            placeholder="70.5"
+                            class="input input-bordered"
+                        />
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Taille (cm)</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            step="0.1" 
+                            id="height" 
+                            name="height" 
+                            value="{{ user_infos.height or ''}}" 
+                            placeholder="175"
+                            class="input input-bordered"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                    <button type="reset" class="btn btn-ghost">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                        Réinitialiser
+                    </button>
+                    <a href="{{ url_for('users.profile', user_id=session.get('user_id')) }}" class="btn btn-ghost">
+                        Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                        Enregistrer les modifications
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('profilePicture');
+    const preview = document.getElementById('preview');
+    const fileName = document.getElementById('fileName');
+
+    // Clic sur la zone
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // Drag & Drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+
+    // Sélection de fichier
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    function handleFileSelect(file) {
+        // Vérifier la taille
+        if (file.size > 5 * 1024 * 1024) {
+            alert('La photo ne doit pas dépasser 5 MB');
+            fileInput.value = '';
+            return;
+        }
+
+        // Vérifier le type
+        const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
+        if (!validTypes.includes(file.type)) {
+            alert('Format non autorisé. Utilisez PNG, JPG, JPEG, GIF ou WEBP');
+            fileInput.value = '';
+            return;
+        }
+
+        // Afficher le nom avec badge
+        fileName.innerHTML = `
+            <div class="badge badge-success gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                ${file.name} (${(file.size / 1024).toFixed(2)} KB)
+            </div>
+        `;
+
+        // Prévisualisation
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+{% endblock %}

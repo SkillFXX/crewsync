@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistiques — {{ event['name'] }} - CrewSync{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card-body">
+      <h1 class="text-2xl font-bold">Statistiques — {{ event['name'] }}</h1>
+      <p class="text-base-content/70">Groupe: {{ event['group_name'] }}</p>
+      <div class="mt-4">
+        <canvas id="pieChart" width="400" height="400"></canvas>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-4">
+          <h3 class="font-semibold">Taux de réponse</h3>
+          <p>{{ responded }} / {{ total_members }} ({{ response_rate }}%)</p>
+        </div>
+        <div class="card p-4">
+          <h3 class="font-semibold">Présents</h3>
+          <p>{{ attending }} personnes ({{ attending_pct }}%)</p>
+        </div>
+        <div class="card p-4">
+          <h3 class="font-semibold">Indécis</h3>
+          <p>{{ pending }} personnes ({{ pending_pct }}%)</p>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <a href="{{ url_for('events.view', event_id=event['id']) }}" class="btn btn-ghost">← Retour à l'événement</a>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const data = {
+  labels: ['Présents', 'Absents', 'Indécis'],
+  datasets: [{
+    data: [{{ attending }}, {{ not_attending }}, {{ pending }}],
+    backgroundColor: ['#16a34a', '#dc2626', '#f59e0b']
+  }]
+};
+
+const ctx = document.getElementById('pieChart').getContext('2d');
+new Chart(ctx, {
+  type: 'pie',
+  data: data,
+  options: {
+    responsive: true
+  }
+});
+</script>
+
+{% endblock %}

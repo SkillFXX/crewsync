@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Créer un événement - CrewSync{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-2">Créer un événement</h1>
+        <p class="text-base-content/70">Planifiez une nouvelle activité pour votre groupe</p>
+    </div>
+
+    {% if not admin_groups %}
+        <div class="alert alert-warning shadow-lg mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div>
+                <h3 class="font-bold">Aucun groupe disponible</h3>
+                <div class="text-xs">Vous devez être administrateur d'un groupe pour créer des événements.</div>
+            </div>
+            <a href="{{ url_for('groups.create') }}" class="btn btn-sm">Créer un groupe</a>
+        </div>
+    {% endif %}
+
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <form method="post">
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Groupe</span>
+                        <span class="label-text-alt text-error">*</span>
+                    </label>
+                    <select id="group_id" name="group_id" class="select select-bordered" required {% if not admin_groups %}disabled{% endif %}>
+                        <option value="">-- Choisir un groupe --</option>
+                        {% for g in admin_groups %}
+                            <option value="{{ g['id'] }}">{{ g['name'] }}</option>
+                        {% endfor %}
+                    </select>
+                    <label class="label">
+                        <span class="label-text-alt">Sélectionnez le groupe pour lequel vous créez cet événement</span>
+                    </label>
+                </div>
+
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Nom de l'événement</span>
+                        <span class="label-text-alt text-error">*</span>
+                    </label>
+                    <input 
+                        id="name" 
+                        name="name" 
+                        type="text" 
+                        placeholder="Ex : Entraînement du mardi" 
+                        class="input input-bordered" 
+                        required 
+                    />
+                </div>
+
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text font-semibold">Description</span>
+                    </label>
+                    <textarea 
+                        id="description" 
+                        name="description" 
+                        rows="4" 
+                        placeholder="Détails, objectifs, matériel nécessaire..."
+                        class="textarea textarea-bordered"
+                    ></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Date et heure de début</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <input 
+                            id="start_time" 
+                            name="start_time" 
+                            type="datetime-local" 
+                            class="input input-bordered" 
+                            required 
+                        />
+                    </div>
+                    
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Date et heure de fin</span>
+                            <span class="label-text-alt">(optionnel)</span>
+                        </label>
+                        <input 
+                            id="end_time" 
+                            name="end_time" 
+                            type="datetime-local" 
+                            class="input input-bordered" 
+                        />
+                    </div>
+                </div>
+
+                <div class="form-control mb-6">
+                    <label class="label">
+                        <span class="label-text font-semibold">Lieu</span>
+                        <span class="label-text-alt">(optionnel)</span>
+                    </label>
+                    <input 
+                        id="location" 
+                        name="location" 
+                        type="text" 
+                        placeholder="Parc municipal, Gym A, etc." 
+                        class="input input-bordered" 
+                    />
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="flex gap-3 justify-end">
+                    <a href="{{ url_for('groups.groups') }}" class="btn btn-ghost">Annuler</a>
+                    <button type="submit" class="btn btn-primary gap-2" {% if not admin_groups %}disabled{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                        Créer l'événement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
